@@ -4,6 +4,6 @@ Tideglass is an original, self-contained incremental strategy game about restori
 
 ## Play
 
-Open [`index.html`](index.html) locally or visit the [GitHub Pages site](https://louisgastineau.github.io/universal-paperclip/) after Pages is enabled for GitHub Actions in **Settings → Pages**.
+Open [`index.html`](index.html) locally or visit the [GitHub Pages site](https://louisgastineau.github.io/universal-paperclip/).
 
-Progress is saved in your browser's local storage. The game has no build step or external dependencies.
+GitHub Pages publishes from the `main` branch at the repository root. Progress is saved in your browser's local storage. The game has no build step or external dependencies.
