@@ -207,6 +207,10 @@
               <div><div class="facility-title"><span class="facility-icon" aria-hidden="true">⚒</span> Volunteer dock <span class="tag" id="dock-level">Lv 0</span></div><p class="facility-desc">Bring neighbors together for steady restoration work.</p></div>
               <button class="buy" id="buy-dock" type="button">Organize a crew<small>Cost: 16 insight</small></button>
             </article>
+            <article class="facility">
+              <div><div class="facility-title"><span class="facility-icon" aria-hidden="true">⌖</span> Survey kit <span class="tag" id="survey-kit-state">Upgrade</span></div><p class="facility-desc">A better field kit records three insights per transect.</p></div>
+              <button class="buy" id="buy-survey-kit" type="button">Improve survey kit<small>Cost: 25 insight</small></button>
+            </article>
           </div>
         </section>
       </div>
@@ -248,6 +252,7 @@
       const SAVE_KEY = "tideglass-field-save-v1";
       const GOAL = 25;
       const RESTORE_COST = 8;
+      const SURVEY_KIT_COST = 25;
       const FRESH_STATE = {
         insight: 0,
         seedlings: 12,
@@ -371,6 +376,15 @@
         render();
       }
 
+      function installSurveyKit() {
+        if (state.won || state.surveyKit || state.insight < SURVEY_KIT_COST) return;
+        state.insight -= SURVEY_KIT_COST;
+        state.surveyKit = true;
+        setMessage("Survey kit improved. Each mapped transect now yields 3 insight.");
+        saveState();
+        render();
+      }
+
       function render() {
         const flow = rates();
         byId("insight-value").textContent = showAmount(state.insight);
@@ -396,11 +410,13 @@
           byId(`${name}-level`).textContent = `Lv ${state.facilities[name]}`;
         }
 
+        byId("survey-kit-state").textContent = state.surveyKit ? "Installed" : "Upgrade";
+        byId("buy-survey-kit").innerHTML = state.surveyKit ? "Survey kit installed" : `Improve survey kit<small>Cost: ${SURVEY_KIT_COST} insight</small>`;
+        byId("buy-survey-kit").disabled = state.won || state.surveyKit || state.insight < SURVEY_KIT_COST;
         const canRestore = state.seedlings >= RESTORE_COST && state.crewHours >= RESTORE_COST;
         byId("restore-button").disabled = state.won || !canRestore;
         byId("restore-button").textContent = state.won ? "Field plan complete" : canRestore ? "Restore 1 hectare" : "Gather seedlings and crew hours";
         byId("grant-panel").classList.toggle("visible", state.hectares >= 5 && !state.grant);
-        byId("grant-button").disabled = state.won || state.insight < 60;
         byId("grant-button").innerHTML = state.grant ? "Matching grant secured" : `Secure matching grant <small> · 60 insight</small>`;
         byId("grant-button").disabled = state.won || state.grant || state.insight < 60;
         byId("survey-button").disabled = state.won;
@@ -422,7 +438,7 @@
       byId("survey-button").addEventListener("click", () => {
         if (state.won) return;
         state.insight += state.surveyKit ? 3 : 1;
-        setMessage(state.surveyKit ? "The expanded survey kit turned this transect into 3 insight." : "Transect mapped. One field insight added.");
+        setMessage(state.surveyKit ? "The improved survey kit turned this transect into 3 insight." : "Transect mapped. One field insight added.");
         saveState();
         render();
       });
@@ -430,6 +446,7 @@
       for (const name of Object.keys(FACILITIES)) {
         byId(`buy-${name}`).addEventListener("click", () => buyFacility(name));
       }
+      byId("buy-survey-kit").addEventListener("click", installSurveyKit);
       byId("restore-button").addEventListener("click", restoreHectare);
       byId("grant-button").addEventListener("click", secureGrant);
       byId("reset-button").addEventListener("click", () => {
@@ -452,11 +469,10 @@
         }
         if (now - lastSave >= 5000) saveState();
         render();
-        window.requestAnimationFrame(tick);
       }
 
       render();
-      window.requestAnimationFrame(tick);
+      window.setInterval(() => tick(performance.now()), 250);
     })();
   </script>
 </body>
