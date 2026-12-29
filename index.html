@@ -3,90 +3,461 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a27">
-  <meta name="description" content="Play Universal Paperclips, the incremental strategy game.">
-  <title>Universal Paperclips</title>
+  <meta name="theme-color" content="#eef2e8">
+  <meta name="description" content="Restore a living estuary in this small incremental strategy game.">
+  <title>Tideglass — Estuary Field Sim</title>
   <style>
     :root {
-      color-scheme: dark;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #101a27;
-      color: #f5f7fa;
+      color-scheme: light;
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      color: #193b35;
+      background: #eef2e8;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #193b35;
+      --muted: #62766a;
+      --paper: #fbfcf6;
+      --line: #d7dfd1;
+      --green: #2f725b;
+      --green-dark: #205644;
+      --mint: #dcece0;
+      --sun: #e6a84d;
+      --shadow: 0 16px 40px rgb(34 63 48 / 8%);
     }
 
     * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid #d38b2f; outline-offset: 3px; }
 
-    body {
-      display: grid;
-      min-height: 100vh;
-      margin: 0;
-      place-items: center;
-      padding: 1.5rem;
-      background: radial-gradient(ellipse at 50% 35%, #22354a 0, #101a27 60%);
-    }
-
-    main {
-      width: min(100%, 38rem);
-      padding: clamp(2rem, 7vw, 4rem);
-      border: 1px solid #405064;
-      border-radius: 1.25rem;
-      background: rgb(16 26 39 / 88%);
-      box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 30%);
-      text-align: center;
-    }
-
-    .paperclip {
-      display: inline-grid;
-      width: 4rem;
-      height: 4rem;
-      margin-bottom: 1.5rem;
-      place-items: center;
-      border: 1px solid #52677e;
-      border-radius: 50%;
-      color: #9dc8ff;
-      font-size: 2rem;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2rem, 8vw, 3.5rem);
-      letter-spacing: -0.04em;
-      line-height: 1.05;
-    }
-
-    p {
-      margin: 1rem 0 2rem;
-      color: #bdc9d6;
-      font-size: 1.1rem;
-      line-height: 1.6;
-    }
-
-    a {
-      display: inline-flex;
-      min-height: 3.25rem;
+    .topbar {
+      display: flex;
+      min-height: 72px;
       align-items: center;
-      justify-content: center;
-      padding: 0.8rem 1.25rem;
-      border-radius: 0.65rem;
-      background: #9dc8ff;
-      color: #101a27;
-      font-weight: 700;
-      text-decoration: none;
-      transition: background-color 150ms ease, transform 150ms ease;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0 clamp(1rem, 5vw, 4.5rem);
+      border-bottom: 1px solid var(--line);
+      background: rgb(251 252 246 / 84%);
     }
+    .brand { display: flex; align-items: center; gap: .75rem; color: var(--ink); font-size: 1.1rem; font-weight: 800; letter-spacing: -.04em; }
+    .brand-mark { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 50%; background: var(--green); color: white; font-size: 1.2rem; }
+    .top-meta { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .14em; }
+    .quiet-button { padding: .55rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: transparent; color: var(--muted); cursor: pointer; font-size: .82rem; font-weight: 700; }
+    .quiet-button:hover { border-color: var(--green); color: var(--green-dark); }
 
-    a:hover { background: #c1dcff; transform: translateY(-2px); }
-    a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    main { width: min(1120px, calc(100% - 2rem)); margin: 2rem auto 4rem; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(1.5rem, 5vw, 3.5rem);
+      border-radius: 1.2rem;
+      background: #214f43;
+      color: #f7f8ef;
+      box-shadow: var(--shadow);
+    }
+    .hero::after { position: absolute; right: -3.2rem; bottom: -7.5rem; width: 22rem; height: 22rem; border: 1px solid rgb(255 255 255 / 13%); border-radius: 50%; box-shadow: 0 0 0 2.4rem rgb(255 255 255 / 4%), 0 0 0 5rem rgb(255 255 255 / 3%); content: ""; pointer-events: none; }
+    .eyebrow { color: #c5dec4; font-size: .7rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: .8rem 0 1rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 7vw, 5.2rem); font-weight: 500; letter-spacing: -.055em; line-height: .98; }
+    .hero-copy { max-width: 530px; margin: 0; color: #dce8d9; font-size: 1rem; line-height: 1.65; }
+    .goal { position: relative; z-index: 1; width: min(100%, 520px); margin-top: 2rem; }
+    .goal-label { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .55rem; color: #dce8d9; font-size: .78rem; font-weight: 700; }
+    .track { height: .55rem; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / 18%); }
+    .track-fill { width: 0; height: 100%; border-radius: inherit; background: #e9b55e; transition: width 250ms ease; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .85rem; margin: 1rem 0; }
+    .stat, .panel, .facility, .milestone { border: 1px solid var(--line); border-radius: .9rem; background: var(--paper); box-shadow: var(--shadow); }
+    .stat { min-width: 0; padding: 1rem 1.15rem; }
+    .stat-label { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .stat-value { display: block; margin-top: .35rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.45rem, 3vw, 2rem); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+    .stat-rate { display: block; min-height: 1rem; margin-top: .25rem; color: var(--muted); font-size: .75rem; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .75fr); gap: 1rem; align-items: start; }
+    .stack { display: grid; gap: 1rem; }
+    .panel { padding: clamp(1.15rem, 3vw, 1.6rem); }
+    .panel-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .panel h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; font-weight: 500; letter-spacing: -.03em; }
+    .panel-intro { margin: .4rem 0 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .tag { flex: 0 0 auto; padding: .32rem .55rem; border-radius: 99px; background: var(--mint); color: var(--green-dark); font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+    .survey-box { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid #d3e2d5; border-radius: .75rem; background: #f1f7ed; }
+    .survey-copy strong, .survey-copy span { display: block; }
+    .survey-copy strong { font-size: .95rem; }
+    .survey-copy span { margin-top: .25rem; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+    .primary, .secondary {
+      min-height: 2.8rem;
+      padding: .7rem 1rem;
+      border: 0;
+      border-radius: .6rem;
+      cursor: pointer;
+      font-size: .84rem;
+      font-weight: 800;
+      transition: transform 120ms ease, background 120ms ease, opacity 120ms ease;
+    }
+    .primary { flex: 0 0 auto; background: var(--green); color: white; }
+    .primary:hover:not(:disabled) { transform: translateY(-1px); background: var(--green-dark); }
+    .secondary { width: 100%; margin-top: .75rem; border: 1px solid #b8cabb; background: #f7faf4; color: var(--green-dark); }
+    .secondary:hover:not(:disabled) { background: var(--mint); }
+    button:disabled { cursor: not-allowed; opacity: .46; }
+
+    .facility-list { display: grid; gap: .65rem; }
+    .facility { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .8rem; align-items: center; padding: .9rem; box-shadow: none; }
+    .facility-title { display: flex; align-items: center; gap: .55rem; font-size: .9rem; font-weight: 800; }
+    .facility-icon { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: .5rem; background: var(--mint); color: var(--green-dark); font-size: .95rem; }
+    .facility-desc { margin: .28rem 0 0 2.35rem; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+    .buy { min-width: 112px; padding: .6rem .7rem; border: 1px solid #b8cabb; border-radius: .55rem; background: #f7faf4; color: var(--green-dark); cursor: pointer; font-size: .76rem; font-weight: 800; }
+    .buy:hover:not(:disabled) { background: var(--mint); }
+    .buy small { display: block; margin-top: .2rem; color: var(--muted); font-size: .68rem; font-weight: 600; }
+
+    .restore-card { padding: 1.1rem; border-radius: .75rem; background: #edf4e9; }
+    .restore-card p { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+    .restore-button { width: 100%; min-height: 3rem; margin-top: .85rem; }
+    .cost-line { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; color: var(--muted); font-size: .72rem; }
+    .cost-pill { padding: .25rem .5rem; border: 1px solid #d4dfd1; border-radius: 99px; background: #fbfcf6; }
+
+    .milestones { display: grid; gap: .55rem; margin-top: .8rem; }
+    .milestone { display: flex; align-items: center; gap: .7rem; padding: .65rem .75rem; box-shadow: none; }
+    .milestone-dot { flex: 0 0 auto; width: .7rem; height: .7rem; border: 2px solid #aebcad; border-radius: 50%; }
+    .milestone.done .milestone-dot { border-color: var(--green); background: var(--green); box-shadow: inset 0 0 0 2px var(--paper); }
+    .milestone-text { min-width: 0; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+    .milestone.done .milestone-text { color: var(--green-dark); font-weight: 700; }
+    .milestone-text strong { color: var(--ink); }
+
+    .grant { display: none; border-color: #e7d4a9; background: #fff8e9; }
+    .grant.visible { display: block; }
+    .grant .tag { background: #f7e7c4; color: #805719; }
+    .grant-button { width: 100%; margin-top: .8rem; border-color: #e5cb91; background: #fffaf0; color: #805719; }
+    .grant-button:hover:not(:disabled) { background: #f7e7c4; }
+
+    .status { min-height: 2.7rem; margin-top: .8rem; padding: .65rem .8rem; border-left: 3px solid var(--sun); border-radius: .25rem; background: #f8f2e7; color: #695b42; font-size: .78rem; line-height: 1.45; }
+    .status:empty { display: none; }
+    .victory { display: none; margin-top: 1rem; padding: 1rem; border: 1px solid #a8cdb0; border-radius: .7rem; background: #e9f4e9; color: var(--green-dark); font-size: .9rem; line-height: 1.55; }
+    .victory.visible { display: block; }
+    footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; color: var(--muted); font-size: .72rem; }
+
+    @media (max-width: 760px) {
+      main { margin-top: 1rem; }
+      .layout { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .top-meta { display: none; }
+    }
+    @media (max-width: 440px) {
+      .topbar { min-height: 62px; padding-inline: 1rem; }
+      .quiet-button { padding: .45rem .55rem; font-size: .72rem; }
+      .survey-box { align-items: stretch; flex-direction: column; }
+      .primary { width: 100%; }
+      .facility { grid-template-columns: 1fr; }
+      .buy { width: 100%; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">≈</span> Tideglass</div>
+    <div class="top-meta">ESTUARY FIELD SIMULATION · 01</div>
+    <button class="quiet-button" id="reset-button" type="button">Reset field log</button>
+  </header>
+
   <main>
-    <div class="paperclip" aria-hidden="true">⌁</div>
-    <h1>Universal Paperclips</h1>
-    <p>A small step for a paperclip. One giant leap for paperclips everywhere.</p>
-    <a href="https://www.decisionproblem.com/paperclips/" target="_blank" rel="noopener noreferrer">
-      Play Universal Paperclips <span aria-hidden="true">&nbsp;↗</span>
-    </a>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">A living shoreline, one season at a time</div>
+      <h1 id="page-title">Bring a living<br>estuary back.</h1>
+      <p class="hero-copy">Survey the coast, grow native plants, and gather a local crew. Turn a quiet patch of mudflat into a thriving tidal habitat.</p>
+      <div class="goal">
+        <div class="goal-label"><span>Field plan · Restore 25 hectares</span><span id="goal-count">0 / 25 ha</span></div>
+        <div class="track" role="progressbar" aria-label="Estuary restoration progress" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="goal-track"><div class="track-fill" id="goal-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Field resources">
+      <div class="stat"><span class="stat-label">Field insight</span><strong class="stat-value" id="insight-value">0</strong><span class="stat-rate" id="insight-rate">Click to survey</span></div>
+      <div class="stat"><span class="stat-label">Native seedlings</span><strong class="stat-value" id="seed-value">12</strong><span class="stat-rate" id="seed-rate">Ready to grow</span></div>
+      <div class="stat"><span class="stat-label">Crew hours</span><strong class="stat-value" id="crew-value">0</strong><span class="stat-rate" id="crew-rate">Organize a crew</span></div>
+      <div class="stat"><span class="stat-label">Restored habitat</span><strong class="stat-value" id="habitat-value">0 ha</strong><span class="stat-rate" id="habitat-rate">A new shore begins</span></div>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="panel" aria-labelledby="survey-title">
+          <div class="panel-head"><div><h2 id="survey-title">Read the shoreline</h2><p class="panel-intro">Every careful survey reveals something useful about this shifting coast.</p></div><span class="tag">Fieldwork</span></div>
+          <div class="survey-box">
+            <div class="survey-copy"><strong>Map a transect</strong><span>Walk the tide line and record one field insight.</span></div>
+            <button class="primary" id="survey-button" type="button">Survey shoreline <span aria-hidden="true">＋</span></button>
+          </div>
+          <div class="status" id="status-message" role="status" aria-live="polite"></div>
+          <div class="victory" id="victory-message" role="status"><strong>Estuary restored.</strong> Twenty-five hectares now shelter a connected tidal habitat. Your field program has become a living landscape.</div>
+        </section>
+
+        <section class="panel" aria-labelledby="operations-title">
+          <div class="panel-head"><div><h2 id="operations-title">Build the field program</h2><p class="panel-intro">Invest insight in lasting capacity. Each new site adds to that resource's flow.</p></div><span class="tag">Operations</span></div>
+          <div class="facility-list">
+            <article class="facility">
+              <div><div class="facility-title"><span class="facility-icon" aria-hidden="true">⌂</span> Tide observatory <span class="tag" id="observatory-level">Lv 0</span></div><p class="facility-desc">Track tides and turn observations into field insight.</p></div>
+              <button class="buy" id="buy-observatory" type="button">Build observatory<small>Cost: 12 insight</small></button>
+            </article>
+            <article class="facility">
+              <div><div class="facility-title"><span class="facility-icon" aria-hidden="true">✿</span> Native nursery <span class="tag" id="nursery-level">Lv 0</span></div><p class="facility-desc">Propagate saltgrass and cordgrass for the planting beds.</p></div>
+              <button class="buy" id="buy-nursery" type="button">Open nursery<small>Cost: 14 insight</small></button>
+            </article>
+            <article class="facility">
+              <div><div class="facility-title"><span class="facility-icon" aria-hidden="true">⚒</span> Volunteer dock <span class="tag" id="dock-level">Lv 0</span></div><p class="facility-desc">Bring neighbors together for steady restoration work.</p></div>
+              <button class="buy" id="buy-dock" type="button">Organize a crew<small>Cost: 16 insight</small></button>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <aside class="stack" aria-label="Restoration plan">
+        <section class="panel" aria-labelledby="plant-title">
+          <div class="panel-head"><div><h2 id="plant-title">Restore the marsh</h2><p class="panel-intro">Plant a hectare of native habitat. Each one strengthens the shoreline.</p></div><span class="tag">Action</span></div>
+          <div class="restore-card">
+            <strong>Plant a tidal bed</strong>
+            <p>Use nursery stock and a prepared crew to establish a new hectare.</p>
+            <div class="cost-line"><span class="cost-pill">8 seedlings</span><span class="cost-pill">8 crew hours</span></div>
+            <button class="primary restore-button" id="restore-button" type="button">Restore 1 hectare</button>
+          </div>
+          <div class="milestones" aria-label="Field milestones">
+            <div class="milestone" id="milestone-5"><span class="milestone-dot" aria-hidden="true"></span><span class="milestone-text"><strong>5 ha</strong> · Saltgrass flats take root</span></div>
+            <div class="milestone" id="milestone-15"><span class="milestone-dot" aria-hidden="true"></span><span class="milestone-text"><strong>15 ha</strong> · Tidal channels reconnect</span></div>
+            <div class="milestone" id="milestone-25"><span class="milestone-dot" aria-hidden="true"></span><span class="milestone-text"><strong>25 ha</strong> · A living estuary returns</span></div>
+          </div>
+        </section>
+
+        <section class="panel grant" id="grant-panel" aria-labelledby="grant-title">
+          <div class="panel-head"><div><h2 id="grant-title">Coastal resilience grant</h2><p class="panel-intro">Your first restored beds have attracted a matching grant. Invest it in the whole program.</p></div><span class="tag">Unlocked</span></div>
+          <button class="secondary grant-button" id="grant-button" type="button">Secure matching grant <small> · 60 insight</small></button>
+        </section>
+
+        <section class="panel" aria-labelledby="notes-title">
+          <div class="panel-head"><div><h2 id="notes-title">Field notes</h2><p class="panel-intro">A few markers for the work ahead.</p></div></div>
+          <p class="panel-intro" id="field-note">Start with a shoreline survey. Insight is the first tool you can spend.</p>
+        </section>
+      </aside>
+    </div>
+    <footer><span>Tideglass is an original, self-contained field strategy game.</span><span>Your progress saves in this browser.</span></footer>
   </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SAVE_KEY = "tideglass-field-save-v1";
+      const GOAL = 25;
+      const RESTORE_COST = 8;
+      const FRESH_STATE = {
+        insight: 0,
+        seedlings: 12,
+        crewHours: 0,
+        hectares: 0,
+        facilities: { observatory: 0, nursery: 0, dock: 0 },
+        grant: false,
+        surveyKit: false,
+        won: false
+      };
+      const FACILITIES = {
+        observatory: { baseCost: 12, output: 1.1 },
+        nursery: { baseCost: 14, output: 1.15 },
+        dock: { baseCost: 16, output: 1.1 }
+      };
+      const byId = (id) => document.getElementById(id);
+      const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+      let state = loadState();
+      let lastTick = performance.now();
+      let lastSave = lastTick;
+
+      function freshState() {
+        return {
+          ...FRESH_STATE,
+          facilities: { ...FRESH_STATE.facilities }
+        };
+      }
+
+      function loadState() {
+        const saved = localStorage.getItem(SAVE_KEY);
+        if (!saved) return freshState();
+        try {
+          const parsed = JSON.parse(saved);
+          return {
+            ...freshState(),
+            ...parsed,
+            facilities: { ...FRESH_STATE.facilities, ...(parsed.facilities || {}) }
+          };
+        } catch (error) {
+          console.error("The saved Tideglass field log could not be read.", error);
+          return freshState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          lastSave = performance.now();
+        } catch (error) {
+          console.error("Tideglass could not save progress in this browser.", error);
+          setMessage("Progress could not be saved in this browser. Check storage permissions.");
+        }
+      }
+
+      function setMessage(message) {
+        byId("status-message").textContent = message;
+      }
+
+      function rates() {
+        const grantFactor = state.grant ? 1.5 : 1;
+        return {
+          insight: state.facilities.observatory * FACILITIES.observatory.output * grantFactor,
+          seedlings: state.facilities.nursery * FACILITIES.nursery.output * (state.hectares >= 5 ? 1.25 : 1) * grantFactor,
+          crew: state.facilities.dock * FACILITIES.dock.output * (state.hectares >= 15 ? 1.25 : 1) * grantFactor
+        };
+      }
+
+      function facilityCost(name) {
+        return Math.ceil(FACILITIES[name].baseCost * Math.pow(1.55, state.facilities[name]));
+      }
+
+      function formatRate(value, unit) {
+        return value > 0 ? `${number.format(value)} ${unit}/sec` : "No passive flow yet";
+      }
+
+      function showAmount(value) {
+        return number.format(value);
+      }
+
+      function buyFacility(name) {
+        if (state.won) return;
+        const cost = facilityCost(name);
+        if (state.insight < cost) return;
+        state.insight -= cost;
+        state.facilities[name] += 1;
+        const labels = { observatory: "Tide observatory", nursery: "Native nursery", dock: "Volunteer dock" };
+        setMessage(`${labels[name]} added to the field program.`);
+        saveState();
+        render();
+      }
+
+      function restoreHectare() {
+        if (state.won || state.seedlings < RESTORE_COST || state.crewHours < RESTORE_COST) return;
+        const before = state.hectares;
+        state.seedlings -= RESTORE_COST;
+        state.crewHours -= RESTORE_COST;
+        state.hectares += 1;
+
+        if (before < 5 && state.hectares >= 5) {
+          setMessage("Saltgrass flats have taken root. Seedling production is now 25% stronger, and a coastal grant is available.");
+        } else if (before < 15 && state.hectares >= 15) {
+          setMessage("The tidal channels reconnect. Your volunteer crews now work 25% more efficiently.");
+        } else {
+          setMessage(`A new hectare is established. ${GOAL - state.hectares} to go in the field plan.`);
+        }
+
+        if (state.hectares >= GOAL) {
+          state.won = true;
+          setMessage("Field plan complete. A living estuary is returning to this shore.");
+        }
+        saveState();
+        render();
+      }
+
+      function secureGrant() {
+        if (state.won || state.grant || state.hectares < 5 || state.insight < 60) return;
+        state.insight -= 60;
+        state.grant = true;
+        setMessage("Matching grant secured. All field operations now produce 50% more.");
+        saveState();
+        render();
+      }
+
+      function render() {
+        const flow = rates();
+        byId("insight-value").textContent = showAmount(state.insight);
+        byId("seed-value").textContent = showAmount(state.seedlings);
+        byId("crew-value").textContent = showAmount(state.crewHours);
+        byId("habitat-value").textContent = `${state.hectares} ha`;
+        byId("insight-rate").textContent = flow.insight ? formatRate(flow.insight, "insight") : "Click to survey";
+        byId("seed-rate").textContent = flow.seedlings ? formatRate(flow.seedlings, "seedlings") : "Ready to grow";
+        byId("crew-rate").textContent = flow.crew ? formatRate(flow.crew, "crew hours") : "Organize a crew";
+        byId("habitat-rate").textContent = state.hectares >= 15 ? "Channels are reconnecting" : state.hectares >= 5 ? "Saltgrass flats established" : "A new shore begins";
+
+        const percent = Math.min(100, (state.hectares / GOAL) * 100);
+        byId("goal-count").textContent = `${state.hectares} / ${GOAL} ha`;
+        byId("goal-fill").style.width = `${percent}%`;
+        byId("goal-track").setAttribute("aria-valuenow", String(state.hectares));
+
+        for (const name of Object.keys(FACILITIES)) {
+          const cost = facilityCost(name);
+          const button = byId(`buy-${name}`);
+          const action = { observatory: "Build observatory", nursery: "Open nursery", dock: "Organize a crew" }[name];
+          button.innerHTML = `${action}<small>Cost: ${cost} insight</small>`;
+          button.disabled = state.won || state.insight < cost;
+          byId(`${name}-level`).textContent = `Lv ${state.facilities[name]}`;
+        }
+
+        const canRestore = state.seedlings >= RESTORE_COST && state.crewHours >= RESTORE_COST;
+        byId("restore-button").disabled = state.won || !canRestore;
+        byId("restore-button").textContent = state.won ? "Field plan complete" : canRestore ? "Restore 1 hectare" : "Gather seedlings and crew hours";
+        byId("grant-panel").classList.toggle("visible", state.hectares >= 5 && !state.grant);
+        byId("grant-button").disabled = state.won || state.insight < 60;
+        byId("grant-button").innerHTML = state.grant ? "Matching grant secured" : `Secure matching grant <small> · 60 insight</small>`;
+        byId("grant-button").disabled = state.won || state.grant || state.insight < 60;
+        byId("survey-button").disabled = state.won;
+        byId("victory-message").classList.toggle("visible", state.won);
+
+        for (const goal of [5, 15, 25]) {
+          byId(`milestone-${goal}`).classList.toggle("done", state.hectares >= goal);
+        }
+
+        if (state.hectares >= 15) {
+          byId("field-note").textContent = "Connected tidal channels support the strongest nursery beds. Keep growing the crew and planting in balance.";
+        } else if (state.hectares >= 5) {
+          byId("field-note").textContent = state.grant ? "The matching grant is boosting every operation. Keep the nursery and volunteer dock growing." : "Saltgrass has taken hold. Secure the coastal grant when you have 60 insight for a boost to every operation.";
+        } else if (state.facilities.observatory + state.facilities.nursery + state.facilities.dock > 0) {
+          byId("field-note").textContent = "Your field program is underway. Balance seedlings and crew hours to establish each new hectare.";
+        }
+      }
+
+      byId("survey-button").addEventListener("click", () => {
+        if (state.won) return;
+        state.insight += state.surveyKit ? 3 : 1;
+        setMessage(state.surveyKit ? "The expanded survey kit turned this transect into 3 insight." : "Transect mapped. One field insight added.");
+        saveState();
+        render();
+      });
+
+      for (const name of Object.keys(FACILITIES)) {
+        byId(`buy-${name}`).addEventListener("click", () => buyFacility(name));
+      }
+      byId("restore-button").addEventListener("click", restoreHectare);
+      byId("grant-button").addEventListener("click", secureGrant);
+      byId("reset-button").addEventListener("click", () => {
+        if (!window.confirm("Start a new Tideglass field program? This will erase the saved progress in this browser.")) return;
+        state = freshState();
+        localStorage.removeItem(SAVE_KEY);
+        setMessage("A new shoreline survey is ready.");
+        saveState();
+        render();
+      });
+
+      function tick(now) {
+        const elapsed = Math.min((now - lastTick) / 1000, 5);
+        lastTick = now;
+        if (!state.won) {
+          const flow = rates();
+          state.insight += flow.insight * elapsed;
+          state.seedlings += flow.seedlings * elapsed;
+          state.crewHours += flow.crew * elapsed;
+        }
+        if (now - lastSave >= 5000) saveState();
+        render();
+        window.requestAnimationFrame(tick);
+      }
+
+      render();
+      window.requestAnimationFrame(tick);
+    })();
+  </script>
 </body>
 </html>
